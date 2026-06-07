@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍬 Quiz Pixel Heart Monic and Friend 🍬</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@700;800;900&display=swap');
+
+  :root {
+    --pink: #FFB3C6;
+    --pink-dark: #FF6B9D;
+    --pink-light: #FFE4EF;
+    --milk: #F5E6D3;
+    --caramel: #D4A574;
+    --candy-red: #FF4D6D;
+    --candy-purple: #C77DFF;
+    --candy-blue: #4CC9F0;
+    --candy-green: #52E09C;
+    --candy-yellow: #FFD166;
+    --candy-orange: #FF9A3C;
+    --rubik-red: #FF4747;
+    --rubik-blue: #4A90E2;
+    --rubik-green: #5CB85C;
+    --rubik-yellow: #F5A623;
+    --rubik-orange: #FF6B35;
+    --rubik-white: #FAFAFA;
+    --text-dark: #5C3D2E;
+    --shadow: #C48B6C;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--pink-light);
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    image-rendering: pixelated;
+  }
+
+  /* ─── PIXEL BG PATTERN ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(255,179,198,0.4) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(199,125,255,0.3) 0%, transparent 50%),
+      radial-gradient(circle at 60% 10%, rgba(76,201,240,0.2) 0%, transparent 40%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── FLOATING DECORATIONS ─── */
+  .bg-deco {
+    position: fixed;
+    pointer-events: none;
+    z-index: 0;
+    font-size: 24px;
+    opacity: 0.35;
+    animation: floatDeco linear infinite;
+  }
+
+  @keyframes floatDeco {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 0.35; }
+    50%  { opacity: 0.5; }
+    100% { transform: translateY(-30px) rotate(15deg); opacity: 0.35; }
+  }
+
+  /* ─── MAIN WRAPPER ─── */
+  #app {
+    position: relative;
+    z-index: 1;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 16px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ─── PIXEL CARD ─── */
+  .card {
+    background: white;
+    border-radius: 4px;
+    border: 4px solid var(--text-dark);
+    box-shadow: 6px 6px 0 var(--shadow);
+    padding: 24px;
+    position: relative;
+  }
+
+  /* ─── SCREEN MANAGEMENT ─── */
+  .screen { display: none; }
+  .screen.active { display: flex; flex-direction: column; gap: 16px; }
+
+  /* ─── HEADER BRAND ─── */
+  .brand {
+    text-align: center;
+    padding: 8px 0;
+  }
+  .brand-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(10px, 3vw, 15px);
+    color: var(--pink-dark);
+    text-shadow: 3px 3px 0 var(--candy-purple), 6px 6px 0 rgba(0,0,0,0.1);
+    line-height: 1.8;
+    letter-spacing: 1px;
+  }
+  .brand-sub {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(6px, 2vw, 9px);
+    color: var(--caramel);
+    margin-top: 4px;
+  }
+
+  /* ─── MASCOT ─── */
+  .mascot-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 8px 0;
+  }
+  .mascot {
+    width: 120px;
+    height: 120px;
+    image-rendering: pixelated;
+    animation: mascotBob 2s ease-in-out infinite;
+  }
+  @keyframes mascotBob {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  /* ─── HEARTS ─── */
+  .hearts-bar {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    font-size: 28px;
+  }
+  .heart-icon {
+    display: inline-block;
+    transition: transform 0.2s;
+    filter: drop-shadow(2px 2px 0 var(--candy-red));
+  }
+  .heart-icon.lost {
+    filter: grayscale(1) drop-shadow(2px 2px 0 #999);
+    opacity: 0.4;
+    transform: scale(0.8);
+  }
+  .heart-shake {
+    animation: heartShake 0.5s ease forwards;
+  }
+  @keyframes heartShake {
+    0%  { transform: scale(1.3) rotate(-15deg); }
+    25% { transform: scale(0.9) rotate(15deg); }
+    50% { transform: scale(1.1) rotate(-10deg); }
+    75% { transform: scale(0.95) rotate(5deg); }
+    100%{ transform: scale(0.8) rotate(0); }
+  }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-wrap {
+    background: var(--pink-light);
+    border: 3px solid var(--text-dark);
+    border-radius: 4px;
+    height: 22px;
+    overflow: hidden;
+    position: relative;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--candy-green), var(--candy-blue));
+    transition: width 0.4s ease;
+    position: relative;
+  }
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    top: 3px; left: 6px; right: 6px;
+    height: 5px;
+    background: rgba(255,255,255,0.5);
+    border-radius: 2px;
+  }
+  .progress-label {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: var(--text-dark);
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  /* ─── SCORE BADGE ─── */
+  .score-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--candy-yellow);
+    border: 3px solid var(--text-dark);
+    border-radius: 4px;
+    box-shadow: 3px 3px 0 var(--shadow);
+    padding: 6px 14px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: var(--text-dark);
+  }
+
+  /* ─── TIMER ─── */
+  .timer-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    color: var(--text-dark);
+  }
+  .timer-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 4px solid var(--text-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: bold;
+    background: var(--candy-yellow);
+    transition: background 0.3s;
+  }
+  .timer-circle.urgent { background: var(--candy-red); color: white; animation: timerPulse 0.5s infinite; }
+  @keyframes timerPulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+
+  /* ─── QUESTION CARD ─── */
+  .question-text {
+    font-size: clamp(14px, 4vw, 20px);
+    font-weight: 900;
+    color: var(--text-dark);
+    text-align: center;
+    line-height: 1.5;
+    background: var(--pink-light);
+    border: 3px solid var(--pink);
+    border-radius: 4px;
+    padding: 16px;
+  }
+
+  /* ─── ANSWER BUTTONS ─── */
+  .answers-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .ans-btn {
+    background: white;
+    border: 4px solid var(--text-dark);
+    border-radius: 4px;
+    box-shadow: 4px 4px 0 var(--shadow);
+    padding: 12px 8px;
+    font-family: 'Nunito', sans-serif;
+    font-size: clamp(12px, 3.5vw, 16px);
+    font-weight: 800;
+    color: var(--text-dark);
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .ans-btn:active { transform: translate(3px,3px); box-shadow: 1px 1px 0 var(--shadow); }
+  .ans-btn:hover:not(:disabled) {
+    background: var(--pink-light);
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--shadow);
+  }
+  .ans-btn:disabled { cursor: not-allowed; }
+  .ans-btn.correct {
+    background: var(--candy-green);
+    border-color: #2e7d52;
+    box-shadow: 4px 4px 0 #2e7d52;
+    animation: correctPop 0.4s ease;
+  }
+  .ans-btn.wrong {
+    background: var(--candy-red);
+    border-color: #8B0000;
+    color: white;
+    box-shadow: 4px 4px 0 #8B0000;
+    animation: wrongShake 0.4s ease;
+  }
+  .ans-btn.reveal {
+    background: var(--candy-green);
+    opacity: 0.7;
+  }
+  @keyframes correctPop {
+    0%  { transform: scale(1); }
+    40% { transform: scale(1.12); }
+    70% { transform: scale(0.97); }
+    100%{ transform: scale(1); }
+  }
+  @keyframes wrongShake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  /* answer label badges */
+  .ans-badge {
+    position: absolute;
+    top: 4px; left: 6px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    background: var(--candy-yellow);
+    border: 2px solid var(--text-dark);
+    border-radius: 2px;
+    padding: 1px 4px;
+    color: var(--text-dark);
+  }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(8px, 2.5vw, 11px);
+    padding: 14px 20px;
+    border: 4px solid var(--text-dark);
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.1s, box-shadow 0.1s;
+    user-select: none;
+  }
+  .btn:active { transform: translate(4px,4px) !important; box-shadow: 0 0 0 !important; }
+  .btn-pink {
+    background: var(--pink-dark);
+    color: white;
+    box-shadow: 5px 5px 0 #C0397B;
+  }
+  .btn-pink:hover { transform: translate(-2px,-2px); box-shadow: 7px 7px 0 #C0397B; }
+  .btn-yellow {
+    background: var(--candy-yellow);
+    color: var(--text-dark);
+    box-shadow: 5px 5px 0 #B8860B;
+  }
+  .btn-yellow:hover { transform: translate(-2px,-2px); box-shadow: 7px 7px 0 #B8860B; }
+  .btn-green {
+    background: var(--candy-green);
+    color: var(--text-dark);
+    box-shadow: 5px 5px 0 #2e7d52;
+  }
+  .btn-green:hover { transform: translate(-2px,-2px); box-shadow: 7px 7px 0 #2e7d52; }
+  .btn-purple {
+    background: var(--candy-purple);
+    color: white;
+    box-shadow: 5px 5px 0 #6a00d4;
+  }
+  .btn-purple:hover { transform: translate(-2px,-2px); box-shadow: 7px 7px 0 #6a00d4; }
+
+  /* ─── HINT BUTTON ─── */
+  .hint-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    background: var(--candy-yellow);
+    border: 3px solid var(--text-dark);
+    border-radius: 4px;
+    box-shadow: 3px 3px 0 var(--shadow);
+    padding: 8px 12px;
+    cursor: pointer;
+    color: var(--text-dark);
+    transition: all 0.1s;
+  }
+  .hint-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .hint-btn:not(:disabled):hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--shadow); }
+
+  /* ─── NEXT BUTTON ROW ─── */
+  .bottom-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* ─── RESULT SCREEN ─── */
+  .result-stars {
+    text-align: center;
+    font-size: 44px;
+    letter-spacing: 4px;
+    animation: starPop 0.6s ease;
+  }
+  @keyframes starPop {
+    0%  { transform: scale(0) rotate(-20deg); }
+    70% { transform: scale(1.2) rotate(5deg); }
+    100%{ transform: scale(1) rotate(0); }
+  }
+  .result-stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--pink-light);
+    border: 3px solid var(--pink);
+    border-radius: 4px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text-dark);
+  }
+  .result-stat span:last-child {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 13px;
+  }
+  .badge-wrap {
+    display: flex;
+    justify-content: center;
+  }
+  .badge {
+    display: inline-block;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    padding: 10px 18px;
+    border: 4px solid var(--text-dark);
+    border-radius: 4px;
+    box-shadow: 4px 4px 0 var(--shadow);
+    text-align: center;
+    line-height: 1.8;
+  }
+
+  /* ─── GAME OVER SCREEN ─── */
+  .gameover-text {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(9px, 3vw, 13px);
+    color: var(--candy-red);
+    text-align: center;
+    text-shadow: 3px 3px 0 rgba(0,0,0,0.15);
+    line-height: 2;
+  }
+
+  /* ─── CONFETTI ─── */
+  #confetti-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* ─── FLYING HEARTS / BROKEN HEARTS ─── */
+  .fly-anim {
+    position: fixed;
+    font-size: 28px;
+    pointer-events: none;
+    z-index: 998;
+    animation: flyUp 1s ease forwards;
+  }
+  @keyframes flyUp {
+    0%   { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-120px) scale(1.5); opacity: 0; }
+  }
+
+  /* ─── TOAST FEEDBACK ─── */
+  #toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: white;
+    border: 4px solid var(--text-dark);
+    border-radius: 4px;
+    box-shadow: 5px 5px 0 var(--shadow);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    padding: 12px 20px;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    color: var(--text-dark);
+  }
+  #toast.show { opacity: 1; }
+
+  /* ─── INTRO SCREEN ─── */
+  .intro-features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .feat-chip {
+    background: var(--pink-light);
+    border: 3px solid var(--pink);
+    border-radius: 4px;
+    padding: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-dark);
+    text-align: center;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: var(--text-dark);
+  }
+  .toggle-switch {
+    appearance: none;
+    width: 44px; height: 24px;
+    background: #ccc;
+    border: 3px solid var(--text-dark);
+    border-radius: 4px;
+    position: relative;
+    cursor: pointer;
+    outline: none;
+    transition: background 0.2s;
+  }
+  .toggle-switch:checked { background: var(--candy-green); }
+  .toggle-switch::after {
+    content: '';
+    position: absolute;
+    top: 1px; left: 2px;
+    width: 14px; height: 14px;
+    background: white;
+    border: 2px solid var(--text-dark);
+    transition: left 0.2s;
+  }
+  .toggle-switch:checked::after { left: calc(100% - 18px); }
+
+  /* ─── TOP HIGH SCORE ─── */
+  .highscore-chip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    background: var(--candy-orange);
+    border: 3px solid var(--text-dark);
+    border-radius: 4px;
+    padding: 6px 12px;
+    color: white;
+    box-shadow: 3px 3px 0 var(--shadow);
+  }
+
+  /* ─── PIXEL ART MASCOT SVG inline ─── */
+  .mascot-svg { image-rendering: pixelated; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 480px) {
+    .answers-grid { grid-template-columns: 1fr; }
+    .intro-features { grid-template-columns: 1fr; }
+    .bottom-row { flex-direction: column; }
+    .btn { width: 100%; text-align: center; }
+  }
+
+  /* ─── HINT TOOLTIP ─── */
+  .hint-box {
+    background: var(--candy-yellow);
+    border: 3px solid var(--text-dark);
+    border-radius: 4px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-dark);
+    text-align: center;
+    animation: hintPop 0.3s ease;
+    box-shadow: 3px 3px 0 var(--shadow);
+  }
+  @keyframes hintPop {
+    from { transform: scale(0.8) translateY(10px); opacity: 0; }
+    to   { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  /* ─── SEPARATOR ─── */
+  .sep { border: none; border-top: 3px dashed var(--pink); margin: 4px 0; }
+
+  .flex-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<!-- Floating background decorations -->
+<div id="bg-decos"></div>
+
+<canvas id="confetti-canvas"></canvas>
+<div id="toast">✨ Hebat!</div>
+
+<div id="app">
+
+  <!-- ══════════════════════════════ INTRO SCREEN ══════════════════════════════ -->
+  <div id="screen-intro" class="screen active">
+    <div class="brand">
+      <div class="brand-title">🍬 Quiz Pixel 🍬</div>
+      <div class="brand-title" style="font-size:clamp(8px,2.5vw,12px); color:var(--candy-purple);">HEART MONIC AND FRIENDS</div>
+      <div class="brand-sub">~ untuk monic dan teman-temannya! ~</div>
+    </div>
+
+    <div class="mascot-wrap">
+      <svg class="mascot" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+        <!-- chibi pixel character -->
+        <!-- body -->
+        <rect x="10" y="16" width="12" height="10" fill="#FF6B9D"/>
+        <rect x="8" y="18" width="4" height="6" fill="#FF6B9D"/>
+        <rect x="20" y="18" width="4" height="6" fill="#FF6B9D"/>
+        <!-- dress detail -->
+        <rect x="11" y="18" width="10" height="1" fill="#FFB3C6"/>
+        <rect x="12" y="20" width="8" height="1" fill="#FFB3C6"/>
+        <!-- legs -->
+        <rect x="11" y="26" width="4" height="4" fill="#F5E6D3"/>
+        <rect x="17" y="26" width="4" height="4" fill="#F5E6D3"/>
+        <!-- shoes -->
+        <rect x="10" y="29" width="5" height="3" fill="#5C3D2E"/>
+        <rect x="17" y="29" width="5" height="3" fill="#5C3D2E"/>
+        <!-- head -->
+        <rect x="9" y="5" width="14" height="13" fill="#F5E6D3"/>
+        <!-- hair top -->
+        <rect x="9" y="3" width="14" height="4" fill="#5C3D2E"/>
+        <rect x="7" y="5" width="2" height="5" fill="#5C3D2E"/>
+        <rect x="23" y="5" width="2" height="5" fill="#5C3D2E"/>
+        <!-- pigtails -->
+        <rect x="6" y="7" width="3" height="4" fill="#FF6B9D"/>
+        <rect x="23" y="7" width="3" height="4" fill="#FF6B9D"/>
+        <!-- hair bow -->
+        <rect x="14" y="2" width="4" height="2" fill="#FF4D6D"/>
+        <rect x="13" y="1" width="2" height="4" fill="#FF4D6D"/>
+        <rect x="17" y="1" width="2" height="4" fill="#FF4D6D"/>
+        <!-- eyes -->
+        <rect x="12" y="10" width="3" height="3" fill="white"/>
+        <rect x="17" y="10" width="3" height="3" fill="white"/>
+        <rect x="13" y="11" width="2" height="2" fill="#5C3D2E"/>
+        <rect x="18" y="11" width="2" height="2" fill="#5C3D2E"/>
+        <rect x="14" y="11" width="1" height="1" fill="white"/>
+        <rect x="19" y="11" width="1" height="1" fill="white"/>
+        <!-- blush -->
+        <rect x="11" y="13" width="2" height="1" fill="#FFB3C6"/>
+        <rect x="19" y="13" width="2" height="1" fill="#FFB3C6"/>
+        <!-- mouth -->
+        <rect x="14" y="14" width="4" height="1" fill="#FF4D6D"/>
+        <rect x="13" y="15" width="1" height="1" fill="#FF4D6D"/>
+        <rect x="18" y="15" width="1" height="1" fill="#FF4D6D"/>
+        <!-- candy in hand -->
+        <rect x="4" y="20" width="3" height="3" fill="#4CC9F0"/>
+        <rect x="5" y="18" width="1" height="2" fill="#5C3D2E"/>
+        <rect x="3" y="20" width="1" height="1" fill="white"/>
+        <rect x="6" y="22" width="1" height="1" fill="white"/>
+      </svg>
+    </div>
+
+    <div class="card">
+      <div class="highscore-chip" id="intro-highscore">🏆 Skor Tertinggi: 0</div>
+      <hr class="sep" style="margin:12px 0">
+      <div class="intro-features">
+        <div class="feat-chip">❤️ 4 Nyawa</div>
+        <div class="feat-chip">📝 42 Soal PAI</div>
+        <div class="feat-chip">💡 3 Bantuan</div>
+        <div class="feat-chip">☑️ Soal Kompleks</div>
+      </div>
+      <hr class="sep" style="margin:12px 0">
+      <div class="toggle-row">
+        <span>⏱ TIMER 15 DETIK</span>
+        <input type="checkbox" class="toggle-switch" id="timer-toggle">
+      </div>
+    </div>
+
+    <button class="btn btn-pink" onclick="startGame()" style="width:100%; font-size:13px; padding:18px;">
+      🍬 MULAI BERMAIN! 🍬
+    </button>
+  </div>
+
+  <!-- ══════════════════════════════ QUIZ SCREEN ══════════════════════════════ -->
+  <div id="screen-quiz" class="screen">
+
+    <!-- Top bar -->
+    <div class="flex-row">
+      <div class="score-badge">⭐ <span id="score-val">0</span></div>
+      <div class="hearts-bar" id="hearts-bar"></div>
+      <div class="timer-wrap" id="timer-wrap" style="display:none">
+        <div class="timer-circle" id="timer-circle">15</div>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div>
+      <div class="progress-wrap">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+      <div class="progress-label" id="progress-label">Soal 1 dari 20</div>
+    </div>
+
+    <!-- Question -->
+    <div class="card">
+      <div class="question-text" id="question-text">Pertanyaan muncul di sini...</div>
+    </div>
+
+    <!-- Hint box -->
+    <div id="hint-container"></div>
+
+    <!-- Answers -->
+    <div class="answers-grid" id="answers-grid"></div>
+
+    <!-- Bottom row -->
+    <div class="bottom-row">
+      <button class="hint-btn" id="hint-btn" onclick="useHint()">
+        💡 Bantuan (<span id="hints-left">3</span>)
+      </button>
+      <button class="btn btn-green" id="next-btn" onclick="nextQuestion()" style="display:none">
+        SELANJUTNYA ➡
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════ RESULT SCREEN ══════════════════════════════ -->
+  <div id="screen-result" class="screen">
+    <div class="brand">
+      <div class="brand-title" style="color:var(--candy-purple);">🎉 SELESAI! 🎉</div>
+    </div>
+
+    <div class="mascot-wrap">
+      <svg class="mascot" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="animation:mascotBob 1s ease-in-out infinite">
+        <!-- happy mascot same but with party hat -->
+        <rect x="10" y="16" width="12" height="10" fill="#FF6B9D"/>
+        <rect x="8" y="18" width="4" height="6" fill="#FF6B9D"/>
+        <rect x="20" y="18" width="4" height="6" fill="#FF6B9D"/>
+        <rect x="11" y="18" width="10" height="1" fill="#FFB3C6"/>
+        <rect x="11" y="26" width="4" height="4" fill="#F5E6D3"/>
+        <rect x="17" y="26" width="4" height="4" fill="#F5E6D3"/>
+        <rect x="10" y="29" width="5" height="3" fill="#5C3D2E"/>
+        <rect x="17" y="29" width="5" height="3" fill="#5C3D2E"/>
+        <rect x="9" y="5" width="14" height="13" fill="#F5E6D3"/>
+        <rect x="9" y="3" width="14" height="4" fill="#5C3D2E"/>
+        <rect x="7" y="5" width="2" height="5" fill="#5C3D2E"/>
+        <rect x="23" y="5" width="2" height="5" fill="#5C3D2E"/>
+        <!-- party hat -->
+        <rect x="13" y="0" width="6" height="1" fill="#FFD166"/>
+        <rect x="12" y="1" width="8" height="1" fill="#FFD166"/>
+        <rect x="11" y="2" width="10" height="1" fill="#FFD166"/>
+        <rect x="10" y="3" width="12" height="1" fill="#FFD166"/>
+        <rect x="14" y="0" width="1" height="1" fill="#FF4747"/>
+        <rect x="16" y="0" width="1" height="1" fill="#4A90E2"/>
+        <!-- eyes happy -->
+        <rect x="12" y="10" width="3" height="2" fill="#5C3D2E"/>
+        <rect x="17" y="10" width="3" height="2" fill="#5C3D2E"/>
+        <rect x="11" y="13" width="2" height="1" fill="#FFB3C6"/>
+        <rect x="19" y="13" width="2" height="1" fill="#FFB3C6"/>
+        <rect x="13" y="14" width="6" height="1" fill="#FF4D6D"/>
+        <rect x="12" y="15" width="1" height="1" fill="#FF4D6D"/>
+        <rect x="19" y="15" width="1" height="1" fill="#FF4D6D"/>
+        <rect x="13" y="15" width="6" height="2" fill="#FFB3C6"/>
+      </svg>
+    </div>
+
+    <div class="result-stars" id="result-stars">⭐</div>
+
+    <div class="badge-wrap">
+      <div class="badge" id="result-badge" style="background:var(--candy-yellow);">🏆 BADGE</div>
+    </div>
+
+    <div class="card" style="gap:8px; display:flex; flex-direction:column;">
+      <div class="result-stat"><span>✅ Jawaban Benar</span><span id="res-correct">0</span></div>
+      <div class="result-stat"><span>❌ Jawaban Salah</span><span id="res-wrong">0</span></div>
+      <div class="result-stat"><span>📊 Nilai</span><span id="res-percent">0%</span></div>
+      <div class="result-stat" style="background:var(--candy-yellow); border-color:var(--caramel);">
+        <span>🏆 Skor Tertinggi</span><span id="res-highscore">0</span>
+      </div>
+    </div>
+
+    <button class="btn btn-pink" onclick="startGame()" style="width:100%; font-size:13px; padding:18px;">
+      🔄 MAIN LAGI!
+    </button>
+    <button class="btn btn-yellow" onclick="showScreen('intro')" style="width:100%; font-size:10px; padding:12px;">
+      🏠 Menu Utama
+    </button>
+  </div>
+
+  <!-- ══════════════════════════════ GAME OVER SCREEN ══════════════════════════════ -->
+  <div id="screen-gameover" class="screen">
+    <div class="brand">
+      <div class="brand-title" style="color:var(--candy-red);">💔 GAME OVER 💔</div>
+    </div>
+
+    <div class="mascot-wrap">
+      <svg class="mascot" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="16" width="12" height="10" fill="#FF6B9D"/>
+        <rect x="8" y="18" width="4" height="6" fill="#FF6B9D"/>
+        <rect x="20" y="18" width="4" height="6" fill="#FF6B9D"/>
+        <rect x="11" y="26" width="4" height="4" fill="#F5E6D3"/>
+        <rect x="17" y="26" width="4" height="4" fill="#F5E6D3"/>
+        <rect x="10" y="29" width="5" height="3" fill="#5C3D2E"/>
+        <rect x="17" y="29" width="5" height="3" fill="#5C3D2E"/>
+        <rect x="9" y="5" width="14" height="13" fill="#F5E6D3"/>
+        <rect x="9" y="3" width="14" height="4" fill="#5C3D2E"/>
+        <rect x="7" y="5" width="2" height="5" fill="#5C3D2E"/>
+        <rect x="23" y="5" width="2" height="5" fill="#5C3D2E"/>
+        <!-- sad eyes -->
+        <rect x="12" y="9" width="3" height="3" fill="white"/>
+        <rect x="17" y="9" width="3" height="3" fill="white"/>
+        <rect x="13" y="10" width="2" height="2" fill="#5C3D2E"/>
+        <rect x="18" y="10" width="2" height="2" fill="#5C3D2E"/>
+        <!-- tears -->
+        <rect x="12" y="12" width="1" height="3" fill="#4CC9F0"/>
+        <rect x="19" y="12" width="1" height="3" fill="#4CC9F0"/>
+        <!-- sad mouth -->
+        <rect x="13" y="15" width="6" height="1" fill="#FF4D6D"/>
+        <rect x="12" y="14" width="1" height="1" fill="#FF4D6D"/>
+        <rect x="19" y="14" width="1" height="1" fill="#FF4D6D"/>
+      </svg>
+    </div>
+
+    <div class="card">
+      <div class="gameover-text">Yahh, hati kamu habis!</div>
+      <div class="gameover-text" style="color:var(--candy-purple); margin-top:8px;">Yuk coba lagi dari awal! 💖</div>
+    </div>
+
+    <div class="score-badge" style="justify-content:center; font-size:12px;">
+      Skor kamu: <span id="go-score">0</span>
+    </div>
+
+    <button class="btn btn-pink" onclick="startGame()" style="width:100%; font-size:13px; padding:18px;">
+      💪 COBA LAGI!
+    </button>
+    <button class="btn btn-yellow" onclick="showScreen('intro')" style="width:100%; font-size:10px; padding:12px;">
+      🏠 Menu Utama
+    </button>
+  </div>
+
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// QUESTION BANK (42 soal PAI)
+// type: 'single' | 'multi' | 'fill'
+// single: correct = index of correct answer (pre-shuffle)
+// multi:  correct = array of correct indices (pre-shuffle), need to pick ALL of them
+// fill:   answer = string, no shuffling
+// ════════════════════════════════════════════
+const QUESTION_BANK = [
+  // ── 1–5: Arti Kalimah Thayyibah ──
+  {
+    type:'single',
+    q: "🤲 Alhamdulillah artinya...",
+    a: ["Allah Maha Besar","Segala puji bagi Allah","Atas kehendak Allah","Maha Suci Allah"],
+    correct: 1,
+    hint: "Kita ucapkan saat bersyukur mendapat nikmat 😊"
+  },
+  {
+    type:'single',
+    q: "🌟 Subhanallah artinya...",
+    a: ["Maha Suci Allah","Segala puji bagi Allah","Allah Maha Besar","Jika Allah menghendaki"],
+    correct: 0,
+    hint: "Kita ucapkan saat melihat keindahan ciptaan Allah ✨"
+  },
+  {
+    type:'single',
+    q: "📣 Allahu Akbar artinya...",
+    a: ["Allah Maha Pengasih","Allah Maha Mengetahui","Allah Maha Besar","Allah Maha Kaya"],
+    correct: 2,
+    hint: "Diucapkan saat takbir dalam shalat 🕌"
+  },
+  {
+    type:'single',
+    q: "🙏 Insya Allah artinya...",
+    a: ["Maha Suci Allah","Segala puji bagi Allah","Jika Allah menghendaki","Allah Maha Besar"],
+    correct: 2,
+    hint: "Diucapkan saat berjanji atau berencana melakukan sesuatu 📅"
+  },
+  {
+    type:'single',
+    q: "😲 Masya Allah diucapkan saat...",
+    a: ["Marah","Kagum","Sedih","Takut"],
+    correct: 1,
+    hint: "Saat melihat sesuatu yang indah atau menakjubkan 🌸"
+  },
+
+  // ── 6–10: Penggunaan Kalimah Thayyibah ──
+  {
+    type:'single',
+    q: "🎁 Dapat hadiah, kita bilang...",
+    a: ["Subhanallah","Alhamdulillah","Astaghfirullah","Amin"],
+    correct: 1,
+    hint: "Ekspresi syukur kepada Allah atas nikmat 🤗"
+  },
+  {
+    type:'single',
+    q: "⛰️ Melihat gunung yang indah, kita bilang...",
+    a: ["Subhanallah","Alhamdulillah","Insya Allah","Amin"],
+    correct: 0,
+    hint: "Menyucikan Allah atas keindahan ciptaan-Nya 🌿"
+  },
+  {
+    type:'single',
+    q: "📅 Berjanji akan datang besok, kita bilang...",
+    a: ["Masya Allah","Alhamdulillah","Insya Allah","Subhanallah"],
+    correct: 2,
+    hint: "Menyerahkan urusan kepada kehendak Allah 🙏"
+  },
+  {
+    type:'single',
+    q: "🏆 Melihat teman menjadi juara, kita bilang...",
+    a: ["Masya Allah","Astaghfirullah","Amin","Takbir"],
+    correct: 0,
+    hint: "Ekspresi kagum atas kehendak Allah 😍"
+  },
+  {
+    type:'single',
+    q: "💬 Perkataan yang baik dan terpuji disebut...",
+    a: ["Kalimah Thayyibah","Hadits","Dakwah","Fikih"],
+    correct: 0,
+    hint: "Kata 'thayyibah' berarti baik atau indah 🌹"
+  },
+
+  // ── 11–20: Shalat Rawatib ──
+  {
+    type:'single',
+    q: "🕌 Shalat sunnah yang mengiringi shalat wajib disebut...",
+    a: ["Duha","Tahajud","Rawatib","Witir"],
+    correct: 2,
+    hint: "Kata 'rawatib' berasal dari kata yang berarti tetap/menyertai 📿"
+  },
+  {
+    type:'single',
+    q: "⏮️ Qabliyah artinya...",
+    a: ["Sesudah","Sebelum","Tengah","Malam"],
+    correct: 1,
+    hint: "Qabliyah Dzuhur = shalat sunnah ... shalat Dzuhur 🌅"
+  },
+  {
+    type:'single',
+    q: "⏭️ Ba'diyah artinya...",
+    a: ["Sebelum","Saat adzan","Sesudah","Pagi"],
+    correct: 2,
+    hint: "Ba'diyah Maghrib = shalat sunnah ... shalat Maghrib 🌇"
+  },
+  {
+    type:'single',
+    q: "🌤️ Shalat sunnah sebelum shalat Dzuhur disebut...",
+    a: ["Ba'diyah Dzuhur","Qabliyah Dzuhur","Duha","Tahajud"],
+    correct: 1,
+    hint: "Qabliyah = sebelum, jadi ... Dzuhur 📖"
+  },
+  {
+    type:'single',
+    q: "🌙 Shalat sunnah sesudah shalat Isya disebut...",
+    a: ["Qabliyah Isya","Ba'diyah Isya","Witir","Tarawih"],
+    correct: 1,
+    hint: "Ba'diyah = sesudah, jadi ... Isya ✨"
+  },
+  {
+    type:'single',
+    q: "🌅 Shalat sunnah sesudah shalat Maghrib disebut...",
+    a: ["Qabliyah Maghrib","Ba'diyah Maghrib","Duha","Tahajud"],
+    correct: 1,
+    hint: "Ba'diyah = sesudah 🌇"
+  },
+  {
+    type:'single',
+    q: "🔢 Shalat Rawatib biasanya berapa rakaat?",
+    a: ["1 rakaat","2 rakaat","3 rakaat","5 rakaat"],
+    correct: 1,
+    hint: "Dua rakaat, sama dengan shalat Subuh 🕌"
+  },
+  {
+    type:'single',
+    q: "📋 Shalat Rawatib termasuk shalat...",
+    a: ["Wajib","Sunnah","Haram","Makruh"],
+    correct: 1,
+    hint: "Dianjurkan tapi tidak diwajibkan 🌸"
+  },
+  {
+    type:'single',
+    q: "✅ Shalat Rawatib berfungsi untuk menyempurnakan shalat...",
+    a: ["Jenazah","Sunnah","Wajib","Id"],
+    correct: 2,
+    hint: "Rawatib 'menambal' kekurangan dalam shalat ... kita 📿"
+  },
+  {
+    type:'single',
+    q: "❤️ Shalat Rawatib dapat mendekatkan diri kepada...",
+    a: ["Guru","Teman","Allah","Orang tua"],
+    correct: 2,
+    hint: "Semua ibadah tujuannya untuk mendekat kepada ... 🙏"
+  },
+
+  // ── 21–30: Nabi Muhammad SAW ──
+  {
+    type:'single',
+    q: "🕌 Wahyu pertama turun di...",
+    a: ["Gua Tsur","Gua Hira","Madinah","Syam"],
+    correct: 1,
+    hint: "Gua di Jabal Nur, dekat Mekkah ⛰️"
+  },
+  {
+    type:'single',
+    q: "📖 Wahyu pertama Nabi Muhammad adalah surat...",
+    a: ["Al-Fatihah","Al-Alaq","Al-Ikhlas","An-Nas"],
+    correct: 1,
+    hint: "Dimulai dengan kata 'Iqra' yang berarti 'Bacalah!' 📚"
+  },
+  {
+    type:'single',
+    q: "📜 Wahyu kedua Nabi Muhammad adalah surat...",
+    a: ["Al-Muddassir","Al-Kafirun","Al-Ma'un","Al-Falaq"],
+    correct: 0,
+    hint: "Turun setelah masa faktur wahyu, dimulai 'Yaa ayyuhal muddassir' 🌙"
+  },
+  {
+    type:'single',
+    q: "🏅 Gelar yang diberikan kepada Nabi Muhammad adalah...",
+    a: ["Al-Faruq","Al-Amin","Saifullah","Al-Khattab"],
+    correct: 1,
+    hint: "Artinya 'orang yang dapat dipercaya' 🌟"
+  },
+  {
+    type:'single',
+    q: "✨ Al-Amin artinya...",
+    a: ["Pemberani","Pintar","Dapat dipercaya","Kaya"],
+    correct: 2,
+    hint: "Sifat jujur dan amanah yang sangat mulia 🌹"
+  },
+  {
+    type:'single',
+    q: "🌟 Mukjizat terbesar Nabi Muhammad SAW adalah...",
+    a: ["Tongkat","Kapal","Al-Qur'an","Pedang"],
+    correct: 2,
+    hint: "Kitab suci yang kita baca setiap hari 📖"
+  },
+  {
+    type:'single',
+    q: "♾️ Al-Qur'an akan terjaga sampai...",
+    a: ["100 tahun","1000 tahun","Akhir zaman","Hari Jumat"],
+    correct: 2,
+    hint: "Allah sendiri yang menjaga kemurnian Al-Qur'an 🙏"
+  },
+  {
+    type:'single',
+    q: "🌙 Perintah shalat 5 waktu diterima Nabi saat...",
+    a: ["Hijrah","Isra Mi'raj","Perang Badar","Perang Uhud"],
+    correct: 1,
+    hint: "Perjalanan malam dari Masjidil Haram ke Masjidil Aqsha, lalu ke Sidratul Muntaha ✨"
+  },
+  {
+    type:'single',
+    q: "🐪 Nabi Muhammad berdagang ke Syam bersama...",
+    a: ["Abu Lahab","Hamzah","Abu Thalib","Umar"],
+    correct: 2,
+    hint: "Paman Nabi yang merawatnya sejak kecil 🌿"
+  },
+  {
+    type:'single',
+    q: "🤫 Dakwah awal Nabi Muhammad dilakukan secara...",
+    a: ["Terang-terangan","Sembunyi-sembunyi","Perang","Surat"],
+    correct: 1,
+    hint: "Demi keamanan, dakwah dilakukan secara diam-diam dulu 🏠"
+  },
+
+  // ── 31–34: Akhlak dan Dakwah ──
+  {
+    type:'single',
+    q: "✏️ Teman tidak punya pensil. Sikap yang baik adalah...",
+    a: ["Mengejek","Meminjamkan","Membiarkan","Menyembunyikan"],
+    correct: 1,
+    hint: "Tolong-menolong adalah akhlak yang mulia 🤝"
+  },
+  {
+    type:'single',
+    q: "🏃 Teman jatuh di lapangan. Sikap yang baik adalah...",
+    a: ["Menertawakan","Membantu","Pergi","Diam saja"],
+    correct: 1,
+    hint: "Rasulullah mengajarkan kita untuk peduli sesama 💖"
+  },
+  {
+    type:'single',
+    q: "🌟 Nabi Muhammad sangat terkenal karena sifatnya yang...",
+    a: ["Pemarah","Jujur","Sombong","Malas"],
+    correct: 1,
+    hint: "Beliau mendapat gelar Al-Amin karena sifat ini 🏅"
+  },
+  {
+    type:'single',
+    q: "💬 Berkata baik kepada sesama termasuk...",
+    a: ["Sedekah","Dosa","Hukuman","Larangan"],
+    correct: 0,
+    hint: "Rasulullah bersabda: 'Kata-kata yang baik adalah ...' 🌸"
+  },
+
+  // ── 35–40: Pilihan Ganda Kompleks (Pilih 2) ──
+  {
+    type:'multi',
+    q: "☑️ PILIH 2 JAWABAN YANG BENAR!\n\nArti Insya Allah yang tepat adalah...",
+    a: ["Berserah kepada Allah","Berharap atas izin Allah","Sengaja ingkar janji","Ragu pada diri sendiri"],
+    correct: [0,1],
+    hint: "Insya Allah = harapan yang diserahkan kepada kehendak Allah 🙏"
+  },
+  {
+    type:'multi',
+    q: "☑️ PILIH 2 JAWABAN YANG BENAR!\n\nAlhamdulillah diucapkan karena...",
+    a: ["Bersyukur kepada Allah","Nikmat terus bertambah","Ingin pamer kepada teman","Merasa sombong"],
+    correct: [0,1],
+    hint: "Alhamdulillah = ungkapan syukur yang tulus 💖"
+  },
+  {
+    type:'multi',
+    q: "☑️ PILIH 2 JAWABAN YANG BENAR!\n\nJenis shalat Rawatib adalah...",
+    a: ["Qabliyah (sebelum)","Ba'diyah (sesudah)","Tahajud (malam)","Duha (pagi)"],
+    correct: [0,1],
+    hint: "Rawatib mengiringi shalat wajib, ada yang sebelum dan sesudahnya 🕌"
+  },
+  {
+    type:'multi',
+    q: "☑️ PILIH 2 JAWABAN YANG BENAR!\n\nKeutamaan shalat Rawatib adalah...",
+    a: ["Menyempurnakan shalat wajib","Mendekatkan diri kepada Allah","Menggantikan shalat wajib","Hanya untuk orang kaya"],
+    correct: [0,1],
+    hint: "Rawatib adalah 'tambal sulam' dan 'jembatan' menuju Allah 🌟"
+  },
+  {
+    type:'multi',
+    q: "☑️ PILIH 2 JAWABAN YANG BENAR!\n\nMukjizat Nabi Muhammad SAW...",
+    a: ["Membelah bulan","Mengeluarkan air dari jari","Membelah lautan","Membuat kapal besar"],
+    correct: [0,1],
+    hint: "Nabi punya banyak mukjizat, termasuk yang berkaitan dengan bulan dan air 🌙💧"
+  },
+  {
+    type:'multi',
+    q: "☑️ PILIH 2 JAWABAN YANG BENAR!\n\nSahabat yang pertama kali masuk Islam adalah...",
+    a: ["Abu Bakar Ash-Shiddiq","Ali bin Abi Thalib","Abu Jahal","Abu Lahab"],
+    correct: [0,1],
+    hint: "Sahabat setia Nabi, salah satunya adalah menantu Nabi 🌿"
+  },
+
+  // ── 41–42: Isian Cepat ──
+  {
+    type:'fill',
+    q: "✍️ ISIAN CEPAT!\n\nAllah Maha Besar = ...",
+    answer: "Allahu Akbar",
+    hint: "Kalimat ini sering kita dengar saat adzan dan shalat 📣",
+    a: ["Allahu Akbar","Alhamdulillah","Subhanallah","Astaghfirullah"]
+  },
+  {
+    type:'fill',
+    q: "✍️ ISIAN CEPAT!\n\nPerjalanan Nabi menerima perintah shalat 5 waktu disebut...",
+    answer: "Isra Mi'raj",
+    hint: "Perjalanan malam hari yang luar biasa, dari Mekkah ke Yerusalem lalu ke langit ke-7 🌙",
+    a: ["Isra Mi'raj","Hijrah","Perang Badar","Fathu Makkah"]
+  }
+];
+
+// ════════════════════════════════════════════
+// GAME STATE
+// ════════════════════════════════════════════
+let state = {
+  questions: [],
+  currentIdx: 0,
+  lives: 4,
+  score: 0,
+  correct: 0,
+  wrong: 0,
+  hintsLeft: 3,
+  answered: false,
+  timerEnabled: false,
+  timerInterval: null,
+  timerVal: 15,
+  highScore: 0,
+  // for multi-answer
+  selectedMulti: [],
+};
+
+// ════════════════════════════════════════════
+// AUDIO
+// ════════════════════════════════════════════
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let actx;
+
+function getAudioCtx() {
+  if (!actx) actx = new AudioCtx();
+  return actx;
+}
+
+function playCorrectSound() {
+  try {
+    const ctx = getAudioCtx();
+    const freqs = [523, 659, 784, 1047];
+    freqs.forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = 'square';
+      osc.frequency.value = f;
+      gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.1);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.1 + 0.12);
+      osc.start(ctx.currentTime + i * 0.1);
+      osc.stop(ctx.currentTime + i * 0.1 + 0.15);
+    });
+  } catch(e) {}
+}
+
+function playWrongSound() {
+  try {
+    const ctx = getAudioCtx();
+    [300, 220].forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = 'sawtooth';
+      osc.frequency.value = f;
+      gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.15);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.15 + 0.2);
+      osc.start(ctx.currentTime + i * 0.15);
+      osc.stop(ctx.currentTime + i * 0.15 + 0.25);
+    });
+  } catch(e) {}
+}
+
+function playTimerUrge() {
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = 'square';
+    osc.frequency.value = 880;
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.1);
+  } catch(e) {}
+}
+
+// ════════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════════
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+}
+
+function showToast(msg, color = 'var(--candy-green)') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderColor = color;
+  t.style.color = color;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// ════════════════════════════════════════════
+// BACKGROUND DECORATIONS
+// ════════════════════════════════════════════
+function spawnBgDecos() {
+  const container = document.getElementById('bg-decos');
+  const decos = ['🍬','💖','⭐','🍭','💫','☁️','🌸','🎀','💝','✨'];
+  for (let i = 0; i < 18; i++) {
+    const el = document.createElement('div');
+    el.className = 'bg-deco';
+    el.textContent = decos[Math.floor(Math.random() * decos.length)];
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.top = Math.random() * 100 + 'vh';
+    el.style.animationDuration = (3 + Math.random() * 4) + 's';
+    el.style.animationDelay = (Math.random() * 4) + 's';
+    el.style.fontSize = (16 + Math.random() * 20) + 'px';
+    container.appendChild(el);
+  }
+}
+
+// ════════════════════════════════════════════
+// CONFETTI
+// ════════════════════════════════════════════
+const canvas = document.getElementById('confetti-canvas');
+const ctx2 = canvas.getContext('2d');
+let confettiParticles = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+const COLORS = ['#FF4D6D','#FFD166','#52E09C','#4CC9F0','#C77DFF','#FF9A3C','#FFB3C6'];
+
+function spawnConfetti(count = 60) {
+  for (let i = 0; i < count; i++) {
+    confettiParticles.push({
+      x: Math.random() * canvas.width,
+      y: -10,
+      vx: (Math.random() - 0.5) * 4,
+      vy: 2 + Math.random() * 4,
+      size: 6 + Math.random() * 8,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      rot: Math.random() * Math.PI * 2,
+      rotV: (Math.random() - 0.5) * 0.2,
+      life: 1
+    });
+  }
+}
+
+function drawConfetti() {
+  ctx2.clearRect(0, 0, canvas.width, canvas.height);
+  confettiParticles = confettiParticles.filter(p => p.life > 0);
+  confettiParticles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    p.rot += p.rotV;
+    p.life -= 0.012;
+    ctx2.save();
+    ctx2.globalAlpha = p.life;
+    ctx2.fillStyle = p.color;
+    ctx2.translate(p.x, p.y);
+    ctx2.rotate(p.rot);
+    ctx2.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+    ctx2.restore();
+  });
+  requestAnimationFrame(drawConfetti);
+}
+drawConfetti();
+
+// ════════════════════════════════════════════
+// FLYING HEARTS / BROKEN HEARTS
+// ════════════════════════════════════════════
+function spawnFlyAnim(emoji, x, y) {
+  for (let i = 0; i < 5; i++) {
+    const el = document.createElement('div');
+    el.className = 'fly-anim';
+    el.textContent = emoji;
+    el.style.left = (x - 20 + (Math.random() - 0.5) * 80) + 'px';
+    el.style.top = (y - 20) + 'px';
+    el.style.animationDelay = (i * 0.1) + 's';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1200 + i * 100);
+  }
+}
+
+// ════════════════════════════════════════════
+// HEARTS UI
+// ════════════════════════════════════════════
+function renderHearts() {
+  const bar = document.getElementById('hearts-bar');
+  bar.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const span = document.createElement('span');
+    span.className = 'heart-icon' + (i >= state.lives ? ' lost' : '');
+    span.id = 'heart-' + i;
+    span.textContent = '❤️';
+    bar.appendChild(span);
+  }
+}
+
+function shakeHeart(idx) {
+  const h = document.getElementById('heart-' + idx);
+  if (h) {
+    h.classList.add('heart-shake');
+    setTimeout(() => h.classList.remove('heart-shake'), 600);
+  }
+}
+
+// ════════════════════════════════════════════
+// TIMER
+// ════════════════════════════════════════════
+function startTimer() {
+  clearInterval(state.timerInterval);
+  state.timerVal = 15;
+  const circle = document.getElementById('timer-circle');
+  circle.classList.remove('urgent');
+  circle.textContent = 15;
+
+  state.timerInterval = setInterval(() => {
+    state.timerVal--;
+    circle.textContent = state.timerVal;
+    if (state.timerVal <= 5) {
+      circle.classList.add('urgent');
+      playTimerUrge();
+    }
+    if (state.timerVal <= 0) {
+      clearInterval(state.timerInterval);
+      if (!state.answered) {
+        timeOut();
+      }
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(state.timerInterval);
+}
+
+function timeOut() {
+  state.answered = true;
+  const q = state.questions[state.currentIdx];
+  const btns = document.querySelectorAll('.ans-btn');
+  btns.forEach(btn => btn.disabled = true);
+  const konfirm = document.getElementById('konfirm-btn');
+  if (konfirm) konfirm.disabled = true;
+
+  if (q.type === 'multi') {
+    q.correctIdxs.forEach(ci => {
+      const b = document.getElementById('ans-' + ci);
+      if (b) b.classList.add('reveal');
+    });
+  } else {
+    btns[q.correctIdx]?.classList.add('reveal');
+  }
+
+  loseLife();
+  document.getElementById('next-btn').style.display = 'inline-flex';
+  showToast('⏰ Waktu habis!', 'var(--candy-red)');
+  const rect = document.getElementById('hearts-bar').getBoundingClientRect();
+  spawnFlyAnim('💔', rect.left + rect.width / 2, rect.top);
+}
+
+// ════════════════════════════════════════════
+// GAME LOGIC
+// ════════════════════════════════════════════
+function startGame() {
+  state.questions = shuffle(QUESTION_BANK).map(q => {
+    if (q.type === 'fill') {
+      // fill: shuffle choices but keep track of correct answer string
+      const idxMap = shuffle([0,1,2,3]);
+      const shuffledA = idxMap.map(i => q.a[i]);
+      // find which shuffled index has the answer
+      const correctIdx = shuffledA.findIndex(a => a === q.answer);
+      return { type:'fill', q:q.q, a:shuffledA, correctIdx, answer:q.answer, hint:q.hint };
+    } else if (q.type === 'multi') {
+      // multi: shuffle choices, remap correct indices
+      const idxMap = shuffle([0,1,2,3]);
+      const shuffledA = idxMap.map(i => q.a[i]);
+      const correctIdxs = q.correct.map(c => idxMap.indexOf(c));
+      return { type:'multi', q:q.q, a:shuffledA, correctIdxs, hint:q.hint };
+    } else {
+      const idxMap = shuffle([0,1,2,3]);
+      const shuffledA = idxMap.map(i => q.a[i]);
+      const correctIdx = idxMap.indexOf(q.correct);
+      return { type:'single', q:q.q, a:shuffledA, correctIdx, hint:q.hint };
+    }
+  });
+  state.currentIdx = 0;
+  state.lives = 4;
+  state.score = 0;
+  state.correct = 0;
+  state.wrong = 0;
+  state.hintsLeft = 3;
+  state.answered = false;
+  state.selectedMulti = [];
+  state.timerEnabled = document.getElementById('timer-toggle').checked;
+
+  renderHearts();
+  updateScore();
+  updateHints();
+
+  const tw = document.getElementById('timer-wrap');
+  tw.style.display = state.timerEnabled ? 'flex' : 'none';
+
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  state.answered = false;
+  state.selectedMulti = [];
+  const q = state.questions[state.currentIdx];
+  const total = state.questions.length;
+
+  // Question text (preserve newlines)
+  const qtEl = document.getElementById('question-text');
+  qtEl.style.whiteSpace = 'pre-line';
+  qtEl.textContent = q.q;
+
+  // Type badge
+  if (q.type === 'multi') {
+    qtEl.style.borderColor = 'var(--candy-purple)';
+    qtEl.style.background = '#f3e8ff';
+  } else if (q.type === 'fill') {
+    qtEl.style.borderColor = 'var(--candy-blue)';
+    qtEl.style.background = '#e8f8ff';
+  } else {
+    qtEl.style.borderColor = 'var(--pink)';
+    qtEl.style.background = 'var(--pink-light)';
+  }
+
+  document.getElementById('hint-container').innerHTML = '';
+  document.getElementById('next-btn').style.display = 'none';
+  document.getElementById('hint-btn').disabled = state.hintsLeft <= 0;
+
+  // Progress
+  const pct = (state.currentIdx / total) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent =
+    `Soal ${state.currentIdx + 1} dari ${total}`;
+
+  // Build answer buttons
+  const grid = document.getElementById('answers-grid');
+  grid.innerHTML = '';
+  const labels = ['A','B','C','D'];
+
+  if (q.type === 'multi') {
+    // Multi-select: show "Konfirmasi" button
+    q.a.forEach((ans, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'ans-btn';
+      btn.id = 'ans-' + i;
+      btn.innerHTML = `<span class="ans-badge">${labels[i]}</span>${ans}`;
+      btn.style.paddingTop = '20px';
+      btn.onclick = () => toggleMultiAnswer(i, btn);
+      grid.appendChild(btn);
+    });
+    // Konfirmasi button
+    const konfirm = document.createElement('button');
+    konfirm.id = 'konfirm-btn';
+    konfirm.className = 'btn btn-purple';
+    konfirm.style = 'grid-column:1/-1; margin-top:4px; font-size:10px; padding:14px;';
+    konfirm.textContent = '✅ KONFIRMASI JAWABAN';
+    konfirm.onclick = confirmMultiAnswer;
+    grid.appendChild(konfirm);
+  } else {
+    // Single / fill: standard 4 buttons
+    q.a.forEach((ans, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'ans-btn';
+      btn.innerHTML = `<span class="ans-badge">${labels[i]}</span>${ans}`;
+      btn.style.paddingTop = '20px';
+      btn.onclick = () => answerQuestion(i, btn);
+      grid.appendChild(btn);
+    });
+  }
+
+  if (state.timerEnabled) startTimer();
+}
+
+function toggleMultiAnswer(idx, btn) {
+  if (state.answered) return;
+  const pos = state.selectedMulti.indexOf(idx);
+  if (pos === -1) {
+    if (state.selectedMulti.length >= 2) return; // max 2
+    state.selectedMulti.push(idx);
+    btn.style.background = 'var(--candy-purple)';
+    btn.style.color = 'white';
+    btn.style.borderColor = '#6a00d4';
+  } else {
+    state.selectedMulti.splice(pos, 1);
+    btn.style.background = '';
+    btn.style.color = '';
+    btn.style.borderColor = '';
+  }
+}
+
+function confirmMultiAnswer() {
+  if (state.answered) return;
+  const q = state.questions[state.currentIdx];
+  if (state.selectedMulti.length < 2) {
+    showToast('Pilih 2 jawaban dulu! 👆', 'var(--candy-orange)');
+    return;
+  }
+  state.answered = true;
+  stopTimer();
+
+  const btns = document.querySelectorAll('.ans-btn');
+  btns.forEach(b => b.disabled = true);
+  document.getElementById('konfirm-btn').disabled = true;
+
+  // Check if selected matches correct
+  const sel = [...state.selectedMulti].sort().toString();
+  const cor = [...q.correctIdxs].sort().toString();
+  const isCorrect = sel === cor;
+
+  // Highlight answers
+  q.correctIdxs.forEach(ci => {
+    const b = document.getElementById('ans-' + ci);
+    if (b) b.classList.add('correct');
+  });
+  state.selectedMulti.forEach(si => {
+    const b = document.getElementById('ans-' + si);
+    if (b && !q.correctIdxs.includes(si)) b.classList.add('wrong');
+  });
+
+  const rect = document.getElementById('answers-grid').getBoundingClientRect();
+  const cx = rect.left + rect.width/2, cy = rect.top + rect.height/2;
+
+  if (isCorrect) {
+    state.score += 15; // bonus for harder question
+    state.correct++;
+    updateScore();
+    playCorrectSound();
+    spawnConfetti(70);
+    spawnFlyAnim('💖', cx, cy);
+    showToast('🎉 BENAR! +15 poin', 'var(--candy-green)');
+  } else {
+    state.wrong++;
+    loseLife();
+    playWrongSound();
+    spawnFlyAnim('💔', cx, cy);
+    showToast('😢 Salah! Lihat jawaban yang benar...', 'var(--candy-red)');
+  }
+  document.getElementById('next-btn').style.display = 'inline-flex';
+}
+
+function answerQuestion(idx, btn) {
+  if (state.answered) return;
+  state.answered = true;
+  stopTimer();
+
+  const q = state.questions[state.currentIdx];
+  const btns = document.querySelectorAll('.ans-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const rect = btn.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+
+  const isCorrect = (q.type === 'fill')
+    ? idx === q.correctIdx
+    : idx === q.correctIdx;
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    state.score += 10;
+    state.correct++;
+    updateScore();
+    playCorrectSound();
+    spawnConfetti(50);
+    spawnFlyAnim('💖', cx, cy);
+    showToast('🎉 BENAR! +10 poin', 'var(--candy-green)');
+  } else {
+    btn.classList.add('wrong');
+    btns[q.correctIdx].classList.add('reveal');
+    state.wrong++;
+    loseLife();
+    playWrongSound();
+    spawnFlyAnim('💔', cx, cy);
+    showToast('😢 Salah! Ini yang benar...', 'var(--candy-red)');
+  }
+
+  document.getElementById('next-btn').style.display = 'inline-flex';
+}
+
+function loseLife() {
+  if (state.lives > 0) {
+    state.lives--;
+    shakeHeart(state.lives); // shake the heart that's being lost
+    renderHearts();
+    if (state.lives === 0) {
+      setTimeout(() => {
+        stopTimer();
+        if (state.score > state.highScore) state.highScore = state.score;
+        document.getElementById('go-score').textContent = state.score;
+        updateHighScoreDisplay();
+        showScreen('gameover');
+      }, 1200);
+    }
+  }
+}
+
+function nextQuestion() {
+  state.currentIdx++;
+  if (state.currentIdx >= state.questions.length) {
+    endGame();
+  } else {
+    renderQuestion();
+  }
+}
+
+function endGame() {
+  stopTimer();
+  if (state.score > state.highScore) state.highScore = state.score;
+  updateHighScoreDisplay();
+
+  const pct = Math.round((state.correct / state.questions.length) * 100);
+  document.getElementById('res-correct').textContent = state.correct;
+  document.getElementById('res-wrong').textContent = state.wrong;
+  document.getElementById('res-percent').textContent = pct + '%';
+  document.getElementById('res-highscore').textContent = state.highScore;
+
+  // Stars
+  let stars = '⭐';
+  let badge = { text: '🌟 ANAK HEBAT', bg: 'var(--candy-yellow)' };
+  if (pct > 75) {
+    stars = '⭐⭐⭐';
+    badge = { text: '🏆 JUARA KELAS!', bg: 'var(--candy-yellow)' };
+  } else if (pct > 50) {
+    stars = '⭐⭐';
+    badge = { text: '✨ ANAK PINTAR', bg: 'var(--candy-purple)', color: 'white' };
+  }
+  document.getElementById('result-stars').textContent = stars;
+  const badgeEl = document.getElementById('result-badge');
+  badgeEl.textContent = badge.text;
+  badgeEl.style.background = badge.bg;
+  if (badge.color) badgeEl.style.color = badge.color;
+
+  spawnConfetti(100);
+  showScreen('result');
+}
+
+function updateScore() {
+  document.getElementById('score-val').textContent = state.score;
+}
+
+function updateHints() {
+  const el = document.getElementById('hints-left');
+  if (el) el.textContent = state.hintsLeft;
+  const btn = document.getElementById('hint-btn');
+  if (btn) btn.disabled = state.hintsLeft <= 0 || state.answered;
+}
+
+function useHint() {
+  if (state.hintsLeft <= 0 || state.answered) return;
+  state.hintsLeft--;
+  updateHints();
+
+  const q = state.questions[state.currentIdx];
+  const container = document.getElementById('hint-container');
+  container.innerHTML = `<div class="hint-box">💡 ${q.hint}</div>`;
+}
+
+function updateHighScoreDisplay() {
+  const el = document.getElementById('intro-highscore');
+  if (el) el.textContent = '🏆 Skor Tertinggi: ' + state.highScore;
+}
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+spawnBgDecos();
+updateHighScoreDisplay();
+</script>
+</body>
+</html>
